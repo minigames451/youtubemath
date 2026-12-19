@@ -70,6 +70,17 @@ sup,sub{line-height:0}
 body.play #pb{padding-left:52px}
 body.hb #pb{visibility:hidden}
 body.hb #hb{visibility:visible;opacity:.35}
+#tb{padding:4px 8px 6px;gap:3px}
+#tt{display:flex;gap:4px;padding-left:46px}
+.tab{background:none;color:#9fb0d6;padding:4px 14px;font-size:13px}
+.tab.on{background:#2c3b62;color:#fff}
+.g{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:3px}
+.g .t,.g input{flex:none;white-space:nowrap}
+#bb{padding:5px 10px;gap:8px}
+#bb .t{padding:4px 9px;font-size:13px}
+#go{font-size:16px;padding:6px 30px}
+#ht{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#ed{margin:6px auto}
 </style>
 </head>
 <body>
@@ -127,8 +138,9 @@ function put(v){ed.focus();back();document.execCommand(/</.test(v)?'insertHTML':
  save();chk()}
 function cmd(n,v){ed.focus();back();document.execCommand(n,false,v);save()}
 function fz(d){fsz=Math.min(4.5,Math.max(1,fsz+d));ed.style.setProperty('--fs',fsz);chk()}
-function chk(){ht.textContent='Tab·Enter = 다음 칸 이동 · 내용이 길면 시작 후 스크롤할 수 있어요'}
-const G=n=>{const d=document.createElement('div');d.className='g';d.innerHTML=`<i>${n}</i>`;tb.append(d);return d};
+function chk(){ht.textContent='Tab·Enter: 다음 칸 · 길면 시작 후 스크롤'}
+const tt=document.createElement('div');tt.id='tt';tb.append(tt);
+const G=n=>{const d=document.createElement('div');d.className='g';d.hidden=true;tb.append(d);const b=document.createElement('button');b.className='tab';b.textContent=n;b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const on=d.hidden;tb.querySelectorAll('.g').forEach(x=>x.hidden=true);[...tt.children].forEach(x=>x.classList.remove('on'));if(on){d.hidden=false;b.classList.add('on')}};tt.append(b);return d};
 const btn=(p,h,f,t,c)=>{const b=document.createElement('button');b.className='t '+(c||'');b.innerHTML=h;b.title=t||'';b.onmousedown=e=>e.preventDefault();b.onclick=f;p.append(b);return b};
 let g=G('수식');M.forEach(([k,h,t])=>btn(g,h,()=>put(T[k]),t));
 g=G('박스·보기');BX.forEach(([k,h,t])=>btn(g,h,()=>put(T[k]),t));
@@ -138,6 +150,8 @@ btn(g,'제목',()=>cmd('formatBlock',document.queryCommandValue('formatBlock')==
 btn(g,'A−',()=>fz(-.2),'글자 작게');btn(g,'A+',()=>fz(.2),'글자 크게');
 const col=document.createElement('input');col.type='color';col.value='#d32f2f';col.title='글자색';col.oninput=()=>cmd('foreColor',col.value);g.append(col);
 btn(g,'▦ 모눈',()=>ed.classList.toggle('gd'),'모눈 배경');g=G('기호');SY.split(' ').forEach(t=>btn(g,t,()=>put(t),'','c'));
+tt.firstChild.click();
+tb.onwheel=e=>{const g=e.target.closest('.g');if(g&&e.deltaY){g.scrollLeft+=e.deltaY;e.preventDefault()}};
 ed.oninput=()=>{save();chk()};
 /* Tab · Enter : 수식 칸 사이 이동 */
 ed.onkeydown=e=>{
